@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
-# Change localhost and facebook.com IP addresses
+# Script to configure Ubuntu server
 
-HOSTS_FILE="/etc/hosts"
+# Backup the /etc/hosts file
+sudo cp /etc/hosts ~/temp
 
-# Remove existing mappings for localhost and facebook.com
-sed -i -E \
-    '/^[[:space:]]*[^#[:space:]]+[[:space:]]+.*(^|[[:space:]])localhost([[:space:]]|$)/d' \
-    "$HOSTS_FILE"
+# Replace only the localhost entry in the temp file
+sudo sed -i '/127.0.0.1\s\+localhost/s/127.0.0.1/127.0.0.2/' ~/temp
 
-sed -i -E \
-    '/^[[:space:]]*[^#[:space:]]+[[:space:]]+.*(^|[[:space:]])facebook\.com([[:space:]]|$)/d' \
-    "$HOSTS_FILE"
+# Add facebook.com entry if it doesn't already exist
+if ! grep -q "8.8.8.8 facebook.com" ~/temp; then
+  echo "8.8.8.8 facebook.com" | sudo tee -a ~/temp > /dev/null
+fi
 
-# Add the required mappings
-echo "127.0.0.2 localhost" >> "$HOSTS_FILE"
-echo "8.8.8.8 facebook.com" >> "$HOSTS_FILE"
+# Copy the modified temp file back to /etc/hosts
+sudo cp -f ~/temp /etc/hosts
+
+# Clean up the temp file (optional)
+rm ~/temp
+
+echo "Configuration updated. localhost now resolves to 127.0.0.2, and facebook.com resolves to 8.8.8.8."
